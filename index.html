@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مساحتي | نوت بوك شخصي</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#c99cb0" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --stripe-1: #dce7ef;
+      --stripe-2: #edf3f7;
+      --bg: #eef3f7;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-2: #f4f1f4;
+      --text: #222026;
+      --text-muted: #726c79;
+      --border: rgba(34, 32, 38, 0.09);
+      --accent: #c78fa8;
+      --accent-soft: rgba(199, 143, 168, 0.22);
+      --danger: #d95d72;
+      --success: #4ea885;
+      --warning: #d89b48;
+      --radius: 22px;
+      --shadow: 0 10px 30px rgba(38, 33, 48, 0.07);
+    }
+
+    body.dark {
+      --stripe-1: #1a1b24;
+      --stripe-2: #21222e;
+      --bg: #171821;
+      --surface: rgba(34, 35, 46, 0.92);
+      --surface-solid: #242633;
+      --surface-2: #2e3040;
+      --text: #f3eff5;
+      --text-muted: #a6a1b0;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #d49cb6;
+      --accent-soft: rgba(212, 156, 182, 0.2);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image: repeating-linear-gradient(
+        90deg,
+        var(--stripe-1) 0px,
+        var(--stripe-1) 34px,
+        var(--stripe-2) 34px,
+        var(--stripe-2) 68px
+      );
+      background-attachment: fixed;
+      transition: color 0.25s, background-color 0.25s;
+    }
+
+    body.custom-bg {
+      background-size: cover;
+      background-position: center;
+      background-image: var(--custom-bg-url);
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* القائمة الجانبية المستوحاة من الصورة الثالثة */
+    .drawer {
+      width: 280px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      z-index: 120;
+      overflow-y: auto;
+      transition: transform 0.28s ease;
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .greeting-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: right;
+      transition: background 0.2s;
+    }
+
+    .nav-btn:hover { background: var(--surface-2); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--text); }
+
+    .color-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .drawer-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 20, 0.35);
+      backdrop-filter: blur(2px);
+      z-index: 110;
+    }
+    .overlay.open { display: block; }
+
+    /* المحتوى الرئيسي */
+    .workspace {
+      flex: 1;
+      margin-right: 280px;
+      padding: 20px 22px 96px;
+      width: calc(100% - 280px);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-heading {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .icon-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .search-bar {
+      display: none;
+      margin-bottom: 14px;
+    }
+    .search-bar.open { display: block; }
+
+    /* تبديل Notes / Reflect */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-switch button.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+
+    /* صف الفولدرات المنقوشة */
+    .folders-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .folders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .folder-card {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.18s;
+      position: relative;
+    }
+    .folder-card:hover { transform: translateY(-3px); }
+
+    .folder-shape {
+      width: 100%;
+      max-width: 156px;
+      height: 102px;
+      border-radius: 16px;
+      position: relative;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.09);
+      border: 1px solid rgba(255,255,255,0.45);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .folder-tab {
+      position: absolute;
+      top: 0;
+      right: 10px;
+      width: 54px;
+      height: 16px;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      filter: brightness(0.92);
+    }
+
+    .folder-paper {
+      position: absolute;
+      top: 12px;
+      left: 10px;
+      right: 10px;
+      height: 14px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 6px 6px 0 0;
+    }
+
+    /* أنماط الفولدرات */
+    .pattern-none { background-color: var(--f-color); }
+    .pattern-stripes {
+      background-color: var(--f-color);
+      background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.28) 0 8px, transparent 8px 16px);
+    }
+    .pattern-gingham {
+      background-color: var(--f-color);
+      background-image:
+        linear-gradient(90deg, rgba(255,255,255,0.28) 50%, transparent 50%),
+        linear-gradient(rgba(255,255,255,0.22) 50%, transparent 50%);
+      background-size: 20px 20px;
+    }
+    .pattern-pinstripe {
+      background-color: var(--f-color);
+      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.32) 0 3px, transparent 3px 11px);
+    }
+    .pattern-dots {
+      background-color: var(--f-color);
+      background-image: radial-gradient(rgba(255,255,255,0.45) 2px, transparent 2.5px);
+      background-size: 14px 14px;
+    }
+    .pattern-hearts {
+      background-color: var(--f-color);
+      background-image: radial-gradient(circle at 7px 6px, rgba(255,255,255,0.42) 3px, transparent 3.5px);
+      background-size: 18px 18px;
+    }
+
+    .folder-title { font-weight: 800; font-size: 0.92rem; }
+    .folder-count { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+
+    /* شريط الفلاتر */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .filter-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .filter-tab.active {
+      background: var(--surface-solid);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* كروت المحتوى */
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .note-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .note-row:last-child { border-bottom: none; }
+
+    .note-folder-dot {
+      width: 44px;
+      height: 32px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .note-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .heart-btn {
+      border: none;
+      background: transparent;
+      font-size: 1.25rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .heart-btn.active { color: var(--danger); }
+
+    /* قسم Reflect */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 10px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .day-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      margin: 6px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .day-circle.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .reflect-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .reflect-card {
+      border-radius: 24px;
+      padding: 20px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: var(--shadow);
+    }
+    .morning-card { background: linear-gradient(145deg, #f8dfe4, #ecd1d8); color: #36252c; }
+    .evening-card { background: linear-gradient(145deg, #5c3749, #311c27); color: #fff4f8; }
+
+    .prompt-card {
+      background: linear-gradient(160deg, #f6dce2, #edd0d7);
+      color: #2d1f26;
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    /* الأزرار والمدخلات */
+    .btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-ghost {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 11px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .stat-box { background: var(--surface-solid); border: 1px solid var(--border); border-radius: 18px; padding: 14px; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+
+    /* شريط سفلي للموبايل */
+    .bottom-dock {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .bottom-dock button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+    }
+    .bottom-dock button.active { background: var(--accent-soft); color: var(--text); }
+    .dock-plus {
+      width: 52px !important;
+      height: 52px !important;
+      background: var(--surface-solid) !important;
+      color: var(--text) !important;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+      font-size: 1.5rem !important;
+    }
+
+    /* نوافذ منبثقة */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 15, 24, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border-radius: 26px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .palette-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch-btn.active { border-color: var(--text); transform: scale(1.1); }
+
+    @media (max-width: 860px) {
+      .drawer { transform: translateX(100%); }
+      .drawer.open { transform: translateX(0); }
+      .workspace { margin-right: 0; width: 100%; padding: 14px 14px 96px; }
+      .bottom-dock { display: flex; }
+      .reflect-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleDrawer(false)"></div>
+
+<div class="shell">
+  <!-- القائمة الجانبية -->
+  <aside class="drawer" id="drawer">
+    <div class="drawer-top">
+      <div>
+        <div class="greeting-title">مساء الخير، ندى ✨</div>
+        <div class="date-pill" id="drawerDate"></div>
+      </div>
+      <button class="circle-btn" style="width:34px;height:34px;font-size:0.95rem;" onclick="toggleDrawer(false)">✕</button>
+    </div>
+
+    <div class="section-label">تخطيط اليوم</div>
+    <button class="nav-btn active" id="nav-notes" onclick="goSection('notes')">🏠 الملاحظات والفولدرات</button>
+    <button class="nav-btn" id="nav-work" onclick="goSection('work')">💼 مهام الشغل اليومية</button>
+
+    <div class="section-label">مساحاتي</div>
+    <button class="nav-btn" id="nav-finance" onclick="goSection('finance')"><span class="color-swatch" style="background:#93b4d4"></span> الحسابات والميزانية</button>
+    <button class="nav-btn" id="nav-wishlist" onclick="goSection('wishlist')"><span class="color-swatch" style="background:#e5b9c9"></span> أهداف وأماكن وبودكاست</button>
+    <button class="nav-btn" id="nav-reflect" onclick="goSection('reflect')"><span class="color-swatch" style="background:#c49ab0"></span> الخواطر والتأمل</button>
+
+    <div class="section-label">المظهر والمزامنة</div>
+    <button class="nav-btn" onclick="toggleDark()">🌓 تبديل دارك / لايت</button>
+    <label class="nav-btn" style="cursor:pointer;">
+      🖼️ خلفية مخصصة من المعرض
+      <input type="file" accept="image/*" onchange="uploadBg(event)" style="display:none">
+    </label>
+    <button class="nav-btn" onclick="clearBg()">↺ إرجاع الخطوط الهادئة</button>
+    <button class="nav-btn" onclick="openQR()">📱 فتح على اللابتوب (QR)</button>
+
+    <div class="drawer-footer">
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="exportBackup()">⬇️ تصدير</button>
+        <label class="btn btn-ghost btn-sm" style="flex:1;cursor:pointer;">⬆️ استيراد<input type="file" accept=".json" onchange="importBackup(event)" style="display:none"></label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- مساحة العمل الرئيسية -->
+  <main class="workspace">
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="circle-btn" onclick="toggleDrawer(true)" title="القائمة">☰</button>
+        <h1 class="page-heading" id="pageTitle">الملاحظات</h1>
+      </div>
+      <div class="icon-actions">
+        <button class="circle-btn" onclick="toggleSearch()" title="بحث">🔍</button>
+        <button class="circle-btn" onclick="openNoteModal()" title="ملاحظة جديدة">+</button>
+      </div>
+    </div>
+
+    <div class="search-bar" id="searchBar">
+      <input type="text" id="searchInput" placeholder="ابحثي في ملاحظاتك أو فولدراتك..." oninput="renderMain()">
+    </div>
+
+    <div class="mode-switch">
+      <button id="modeNotesBtn" class="active" onclick="goSection('notes')">الملاحظات</button>
+      <button id="modeReflectBtn" onclick="goSection('reflect')">الخواطر والتأمل</button>
+    </div>
+
+    <div id="mainContent"></div>
+  </main>
+</div>
+
+<!-- شريط سفلي للموبايل -->
+<nav class="bottom-dock">
+  <button id="dock-notes" class="active" onclick="goSection('notes')">🏠</button>
+  <button id="dock-work" onclick="goSection('work')">💼</button>
+  <button class="dock-plus" onclick="openNoteModal()">+</button>
+  <button id="dock-reflect" onclick="goSection('reflect')">🤍</button>
+  <button id="dock-finance" onclick="goSection('finance')">💰</button>
+</nav>
+
+<!-- نافذة إنشاء فولدر منقوش -->
+<div class="modal-bg" id="folderModal" onclick="if(event.target===this) closeModal('folderModal')">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('folderModal')">إلغاء</button>
+      <strong>فولدر جديد</strong>
+      <button class="btn btn-sm" onclick="saveFolder()">إنشاء</button>
+    </div>
+
+    <div style="display:flex;justify-content:center;padding:8px 0;">
+      <div class="folder-shape pattern-gingham" id="folderPreview" style="--f-color:#dfb7c9;max-width:170px;">
+        <div class="folder-tab" style="background:#dfb7c9;"></div>
+        <div class="folder-paper"></div>
+      </div>
+    </div>
+
+    <input type="text" id="folderName" placeholder="اسم الفولدر (مثلاً: أماكن للزيارة، بودكاست...)">
+    <button class="btn btn-ghost btn-sm" onclick="randomFolderStyle()">🎲 شكل ولون عشوائي</button>
+
+    <div class="section-label">النقشة (Pattern)</div>
+    <div class="palette-row" id="patternPicker">
+      <button class="btn btn-ghost btn-sm" data-p="none" onclick="pickPattern('none')">سادة</button>
+      <button class="btn btn-ghost btn-sm" data-p="stripes" onclick="pickPattern('stripes')">مائل</button>
+      <button class="btn btn-ghost btn-sm" data-p="gingham" onclick="pickPattern('gingham')">كاروهات</button>
+      <button class="btn btn-ghost btn-sm" data-p="pinstripe" onclick="pickPattern('pinstripe')">مخطط</button>
+      <button class="btn btn-ghost btn-sm" data-p="dots" onclick="pickPattern('dots')">منقط</button>
+      <button class="btn btn-ghost btn-sm" data-p="hearts" onclick="pickPattern('hearts')">قلوب</button>
+    </div>
+
+    <div class="section-label">اللون (Color)</div>
+    <div class="palette-row" id="colorPicker"></div>
+  </div>
+</div>
+
+<!-- نافذة إضافة ملاحظة / عنصر -->
+<div class="modal-bg" id="noteModal" onclick="if(event.target===this) closeModal('noteModal')">
+  <div class="modal-sheet">
+    <h3>إضافة ملاحظة أو عنصر</h3>
+    <select id="noteFolderSelect"></select>
+    <input type="text" id="noteTitle" placeholder="العنوان (مثلاً: كافيه، بودكاست، فكرة...)">
+    <textarea id="noteBody" rows="4" placeholder="اكتبي التفاصيل أو ملاحظاتك..."></textarea>
+    <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+      📷 اختيار صورة من المعرض
+      <input type="file" id="noteImageInput" accept="image/*" style="display:none">
+    </label>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeModal('noteModal')">إلغاء</button>
+      <button class="btn" onclick="saveNote()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة QR -->
+<div class="modal-bg" id="qrModal" onclick="if(event.target===this) closeModal('qrModal')">
+  <div class="modal-sheet" style="text-align:center;">
+    <h3>📱 افتحي على اللابتوب</h3>
+    <div id="qrBox" style="background:#fff;padding:14px;border-radius:16px;margin:auto;"></div>
+    <p style="font-size:0.84rem;color:var(--text-muted);">لتحويل الصور والبيانات: استخدمي <b>تصدير</b> ثم <b>استيراد</b>.</p>
+    <button class="btn" onclick="closeModal('qrModal')">تم</button>
+  </div>
+</div>
+
+<script>
+  const DB_NAME = 'MasahatiPastelDB';
+  let db;
+
+  const folderColors = ['#d8b0c2', '#c8a8c2', '#e3c7a8', '#b8cde0', '#b7cbb8', '#5e565e', '#c9d7e3'];
+  let draftPattern = 'gingham';
+  let draftColor = folderColors[0];
+
+  const prompts = [
+    'إيه أكتر حاجة صغيرة فرحتك النهاردة؟ وإيه خطوة واحدة تقدري تعمليها بكرة تقربك لهدفك؟',
+    'هل في مكان أو بودكاست مأجلاه من فترة؟ إيه اللي مانعك تبدأي فيه الأسبوع ده؟',
+    'لو يومك النهاردة كان صفحة في نوت بوك، إيه العنوان اللي هتكتبيه فوقها؟'
+  ];
+  let promptIndex = 0;
+
+  const defaultState = {
+    dark: false,
+    bgImage: '',
+    activeFolderId: 'all',
+    filterTab: 'recent',
+    folders: [
+      { id: 'work', name: 'الشغل', color: '#e3c7a8', pattern: 'gingham' },
+      { id: 'personal', name: 'شخصي', color: '#d8b0c2', pattern: 'dots' },
+      { id: 'places', name: 'أماكن للزيارة', color: '#b8cde0', pattern: 'stripes' }
+    ],
+    notes: [
+      { id: 1, folderId: 'places', title: 'أماكن نفسي أزورها', body: 'كافيه هادي في المعادي، جولة تصوير، وركن قراءة.', favorite: true, image: '', time: '2:14 PM' },
+      { id: 2, folderId: 'personal', title: 'بودكاست الشهر', body: 'حلقات تطوير الذات والقصص الهادية.', favorite: false, image: '', time: '4:30 PM' }
+    ],
+    workTasks: [
+      { id: 1, title: 'مراجعة تقارير الأداء اليومية', done: false },
+      { id: 2, title: 'متابعة المهام المفتوحة مع الفريق', done: false }
+    ],
+    finance: [
+      { id: 1, type: 'income', title: 'المرتب الشهري', amount: 12000 }
+    ],
+    reflections: { morning: '', evening: '', days: [true, false, false, false, false, false, false] }
+  };
+
+  let state = JSON.parse(JSON.stringify(defaultState));
+  let section = 'notes';
+
+  function initDB() {
+    return new Promise((res) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        if (!e.target.result.objectStoreNames.contains('store')) e.target.result.createObjectStore('store');
+      };
+      req.onsuccess = (e) => {
+        db = e.target.result;
+        const tx = db.transaction('store', 'readonly');
+        const g = tx.objectStore('store').get('state');
+        g.onsuccess = () => {
+          if (g.result) state = { ...defaultState, ...g.result };
+          applyAppearance();
+          res();
+        };
+      };
+    });
+  }
+
+  function save() {
+    if (!db) return;
+    const tx = db.transaction('store', 'readwrite');
+    tx.objectStore('store').put(state, 'state');
+  }
+
+  function compressImage(file, maxW = 900) {
+    return new Promise((res) => {
+      const r = new FileReader();
+      r.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          res(c.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = e.target.result;
+      };
+      r.readAsDataURL(file);
+    });
+  }
+
+  function applyAppearance() {
+    document.body.classList.toggle('dark', !!state.dark);
+    if (state.bgImage) {
+      document.body.classList.add('custom-bg');
+      document.body.style.setProperty('--custom-bg-url', `url(${state.bgImage})`);
+    } else {
+      document.body.classList.remove('custom-bg');
+    }
+    document.getElementById('drawerDate').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  function toggleDark() { state.dark = !state.dark; applyAppearance(); save(); }
+  async function uploadBg(e) { const f = e.target.files[0]; if (!f) return; state.bgImage = await compressImage(f, 1280); applyAppearance(); save(); }
+  function clearBg() { state.bgImage = ''; applyAppearance(); save(); }
+  function toggleDrawer(open) { document.getElementById('drawer').classList.toggle('open', open); document.getElementById('overlay').classList.toggle('open', open); }
+  function toggleSearch() { const b = document.getElementById('searchBar'); b.classList.toggle('open'); if (b.classList.contains('open')) document.getElementById('searchInput').focus(); }
+
+  function goSection(sec) {
+    section = sec;
+    toggleDrawer(false);
+    document.querySelectorAll('.nav-btn, .bottom-dock button').forEach(el => el.classList.remove('active'));
+    document.getElementById('nav-' + sec)?.classList.add('active');
+    document.getElementById('dock-' + sec)?.classList.add('active');
+    document.getElementById('modeNotesBtn').classList.toggle('active', sec === 'notes');
+    document.getElementById('modeReflectBtn').classList.toggle('active', sec === 'reflect');
+    const titles = { notes: 'الملاحظات', reflect: 'التأمل', work: 'مهام الشغل', finance: 'الحسابات', wishlist: 'الأهداف' };
+    document.getElementById('pageTitle').textContent = titles[sec] || 'مساحتي';
+    renderMain();
+  }
+
+  function renderMain() {
+    const el = document.getElementById('mainContent');
+    const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+    if (section === 'notes') {
+      const visibleNotes = state.notes.filter(n => {
+        const matchFolder = state.activeFolderId === 'all' || n.folderId === state.activeFolderId;
+        const matchTab = state.filterTab !== 'favorites' || n.favorite;
+        const matchQuery = !q || n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q);
+        return matchFolder && matchTab && matchQuery;
+      });
+
+      el.innerHTML = `
+        <div class="folders-header">
+          <strong>الفولدرات</strong>
+          ${state.activeFolderId !== 'all' ? `<button class="btn btn-ghost btn-sm" onclick="state.activeFolderId='all';renderMain()">عرض الكل</button>` : ''}
+        </div>
+        <div class="folders-grid">
+          ${state.folders.map(f => {
+            const count = state.notes.filter(n => n.folderId === f.id).length;
+            const activeRing = state.activeFolderId === f.id ? 'outline: 3px solid var(--accent); border-radius: 18px; padding: 4px;' : '';
+            return `
+              <button class="folder-card" style="${activeRing}" onclick="state.activeFolderId='${f.id}';renderMain()">
+                <div class="folder-shape pattern-${f.pattern || 'none'}" style="--f-color:${f.color}">
+                  <div class="folder-tab" style="background:${f.color}"></div>
+                  <div class="folder-paper"></div>
+                </div>
+                <div class="folder-title">${f.name}</div>
+                <div class="folder-count">${count} ملاحظات</div>
+              </button>
+            `;
+          }).join('')}
+          <button class="folder-card" onclick="openFolderModal()">
+            <div class="folder-shape pattern-none" style="--f-color:var(--surface-solid);">
+              <div class="folder-tab" style="background:var(--surface-2);"></div>
+              <span style="font-size:1.7rem;color:var(--text-muted);">+</span>
+            </div>
+            <div class="folder-title">فولدر جديد</div>
+            <div class="folder-count">لون ونقشة</div>
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <div class="filter-tabs">
+            <button class="filter-tab ${state.filterTab==='favorites'?'active':''}" onclick="state.filterTab='favorites';renderMain()">🤍 المفضلة</button>
+            <button class="filter-tab ${state.filterTab==='recent'?'active':''}" onclick="state.filterTab='recent';renderMain()">الأحدث</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="openNoteModal()">+ ملاحظة</button>
+        </div>
+
+        <div class="panel">
+          ${visibleNotes.length ? visibleNotes.map(n => {
+            const f = state.folders.find(x => x.id === n.folderId) || { name: 'عام', color: '#d8b0c2', pattern: 'none' };
+            return `
+              <div class="note-row">
+                <div class="note-folder-dot pattern-${f.pattern}" style="--f-color:${f.color}"></div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;gap:8px;">
+                    <strong>${n.title}</strong>
+                    <small style="color:var(--text-muted);">${n.time || ''}</small>
+                  </div>
+                  <div style="font-size:0.82rem;color:var(--text-muted);">${f.name} • ${n.body}</div>
+                </div>
+                ${n.image ? `<img src="${n.image}" class="note-thumb">` : ''}
+                <button class="heart-btn ${n.favorite?'active':''}" onclick="toggleFav(${n.id})">♥</button>
+                <button class="heart-btn" style="font-size:1rem;" onclick="deleteNote(${n.id})">🗑</button>
+              </div>
+            `;
+          }).join('') : '<p style="text-align:center;color:var(--text-muted);padding:18px;">مفيش ملاحظات هنا لسه—دوسي + لإضافة واحدة.</p>'}
+        </div>
+      `;
+    } else if (section === 'reflect') {
+      const days = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
+      el.innerHTML = `
+        <div class="week-strip">
+          ${days.map((d, i) => `<div><small style="color:var(--text-muted);font-weight:700;">${d}</small><div class="day-circle ${state.reflections.days[i]?'done':''}" onclick="toggleDay(${i})" style="cursor:pointer;">${state.reflections.days[i]?'✓':''}</div></div>`).join('')}
+        </div>
+        <div class="reflect-grid">
+          <div class="reflect-card morning-card" onclick="document.getElementById('morningBox').focus()">
+            <div><small>7:00 ص</small><h3 style="font-size:1.35rem;margin-top:4px;">الصباح</h3><p style="font-size:0.85rem;opacity:0.8;">نية اليوم وطاقته</p></div>
+            <div>→</div>
+          </div>
+          <div class="reflect-card evening-card" onclick="document.getElementById('eveningBox').focus()">
+            <div><small>9:00 م</small><h3 style="font-size:1.35rem;margin-top:4px;">المساء</h3><p style="font-size:0.85rem;opacity:0.85;">امتنان وتهدئة</p></div>
+            <div>→</div>
+          </div>
+        </div>
+        <div class="panel grid-3" style="margin-bottom:16px;">
+          <div><label style="font-weight:700;display:block;margin-bottom:6px;">☀️ دفتر الصباح</label><textarea id="morningBox" rows="3" oninput="state.reflections.morning=this.value;save()">${state.reflections.morning}</textarea></div>
+          <div><label style="font-weight:700;display:block;margin-bottom:6px;">🌙 دفتر المساء</label><textarea id="eveningBox" rows="3" oninput="state.reflections.evening=this.value;save()">${state.reflections.evening}</textarea></div>
+        </div>
+        <div class="prompt-card">
+          <small style="opacity:0.75;font-weight:700;">سؤال اليوم • يتجدد</small>
+          <p style="font-size:1.15rem;font-weight:700;line-height:1.7;margin:12px 0 18px;">${prompts[promptIndex]}</p>
+          <div style="display:flex;gap:10px;">
+            <button class="btn" style="flex:1;background:#d7e3ec;color:#222;" onclick="openNoteModal('خواطر اليوم')">اكتبي</button>
+            <button class="btn btn-ghost" style="flex:1;" onclick="promptIndex=(promptIndex+1)%prompts.length;renderMain()">تغيير السؤال</button>
+          </div>
+        </div>
+      `;
+    } else if (section === 'work') {
+      el.innerHTML = `
+        <div class="panel" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="workInput" placeholder="مهمة شغل جديدة..." style="flex:1;min-width:200px;">
+          <button class="btn" onclick="addWork()">إضافة</button>
+        </div>
+        <div class="panel">
+          ${state.workTasks.map(t => `
+            <div class="note-row">
+              <label style="display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;">
+                <input type="checkbox" style="width:18px;height:18px;" ${t.done?'checked':''} onchange="toggleWork(${t.id})">
+                <span style="${t.done?'text-decoration:line-through;color:var(--text-muted);':''}font-weight:700;">${t.title}</span>
+              </label>
+              <button class="btn btn-ghost btn-sm" onclick="delWork(${t.id})">حذف</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else if (section === 'finance') {
+      const inc = state.finance.filter(x=>x.type==='income').reduce((a,b)=>a+Number(b.amount),0);
+      const exp = state.finance.filter(x=>x.type==='expense').reduce((a,b)=>a+Number(b.amount),0);
+      const debt = state.finance.filter(x=>x.type==='debt').reduce((a,b)=>a+Number(b.amount),0);
+      el.innerHTML = `
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="stat-box"><small style="color:var(--text-muted);">المرتب / الدخل</small><div class="stat-val" style="color:var(--success);">${inc.toLocaleString()}</div></div>
+          <div class="stat-box"><small style="color:var(--text-muted);">المصاريف (المتبقي ${(inc-exp).toLocaleString()})</small><div class="stat-val" style="color:var(--danger);">${exp.toLocaleString()}</div></div>
+          <div class="stat-box"><small style="color:var(--text-muted);">الديون</small><div class="stat-val" style="color:var(--warning);">${debt.toLocaleString()}</div></div>
+        </div>
+        <div class="panel grid-3" style="margin-bottom:14px;">
+          <select id="fType"><option value="expense">مصروف</option><option value="income">دخل</option><option value="debt">دين</option></select>
+          <input id="fTitle" placeholder="البيان">
+          <div style="display:flex;gap:8px;"><input id="fAmt" type="number" placeholder="المبلغ"><button class="btn" onclick="addFinance()">+</button></div>
+        </div>
+        <div class="panel">
+          ${state.finance.slice().reverse().map(f => `<div class="note-row"><strong>${f.title}</strong><span>${Number(f.amount).toLocaleString()}</span></div>`).join('')}
+        </div>
+      `;
+    }
+  }
+
+  function openFolderModal() {
+    const picker = document.getElementById('colorPicker');
+    picker.innerHTML = folderColors.map(c => `<button class="swatch-btn ${c===draftColor?'active':''}" style="background:${c}" onclick="pickColor('${c}')"></button>`).join('');
+    updateFolderPreview();
+    document.getElementById('folderModal').classList.add('open');
+  }
+  function pickPattern(p) { draftPattern = p; updateFolderPreview(); }
+  function pickColor(c) { draftColor = c; openFolderModal(); }
+  function randomFolderStyle() {
+    const ps = ['none','stripes','gingham','pinstripe','dots','hearts'];
+    draftPattern = ps[Math.floor(Math.random()*ps.length)];
+    draftColor = folderColors[Math.floor(Math.random()*folderColors.length)];
+    openFolderModal();
+  }
+  function updateFolderPreview() {
+    const el = document.getElementById('folderPreview');
+    el.className = `folder-shape pattern-${draftPattern}`;
+    el.style.setProperty('--f-color', draftColor);
+    el.querySelector('.folder-tab').style.background = draftColor;
+  }
+  function saveFolder() {
+    const name = document.getElementById('folderName').value.trim();
+    if (!name) return;
+    state.folders.push({ id: 'f_' + Date.now(), name, color: draftColor, pattern: draftPattern });
+    document.getElementById('folderName').value = '';
+    save(); closeModal('folderModal'); renderMain();
+  }
+
+  function openNoteModal(presetTitle = '') {
+    const sel = document.getElementById('noteFolderSelect');
+    sel.innerHTML = state.folders.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+    if (state.activeFolderId !== 'all') sel.value = state.activeFolderId;
+    document.getElementById('noteTitle').value = presetTitle;
+    document.getElementById('noteBody').value = '';
+    document.getElementById('noteModal').classList.add('open');
+  }
+  async function saveNote() {
+    const folderId = document.getElementById('noteFolderSelect').value;
+    const title = document.getElementById('noteTitle').value.trim();
+    const body = document.getElementById('noteBody').value.trim();
+    const file = document.getElementById('noteImageInput').files[0];
+    if (!title && !body) return;
+    const image = file ? await compressImage(file) : '';
+    state.notes.unshift({
+      id: Date.now(), folderId, title: title || 'ملاحظة', body, favorite: false, image,
+      time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+    });
+    document.getElementById('noteImageInput').value = '';
+    save(); closeModal('noteModal'); goSection('notes');
+  }
+  function toggleFav(id) { const n = state.notes.find(x=>x.id===id); if(n) n.favorite=!n.favorite; save(); renderMain(); }
+  function deleteNote(id) { state.notes = state.notes.filter(x=>x.id!==id); save(); renderMain(); }
+
+  function addWork() { const v = document.getElementById('workInput').value.trim(); if(!v) return; state.workTasks.unshift({ id:Date.now(), title:v, done:false }); save(); renderMain(); }
+  function toggleWork(id) { const t = state.workTasks.find(x=>x.id===id); if(t) t.done=!t.done; save(); renderMain(); }
+  function delWork(id) { state.workTasks = state.workTasks.filter(x=>x.id!==id); save(); renderMain(); }
+  function addFinance() { const type=document.getElementById('fType').value, title=document.getElementById('fTitle').value.trim(), amount=parseFloat(document.getElementById('fAmt').value); if(!title||isNaN(amount)) return; state.finance.push({ id:Date.now(), type, title, amount }); save(); renderMain(); }
+  function toggleDay(i) { state.reflections.days[i] = !state.reflections.days[i]; save(); renderMain(); }
+
+  function openQR() { const b = document.getElementById('qrBox'); b.innerHTML = ''; new QRCode(b, { text: location.href, width: 180, height: 180 }); document.getElementById('qrModal').classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function exportBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'})); a.download = 'masahati-pastel-backup.json'; a.click(); }
+  function importBackup(e) { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = (ev) => { state = { ...defaultState, ...JSON.parse(ev.target.result) }; save(); applyAppearance(); renderMain(); }; r.readAsText(f); }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  initDB().then(() => goSection('notes'));
+</script>
+</body>
+</html>
