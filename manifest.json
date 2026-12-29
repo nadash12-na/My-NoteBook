@@ -1,17 +1,15 @@
 {
-  "name": "مساحتي - نوت بوك شخصي",
+  "name": "مساحتي",
   "short_name": "مساحتي",
-  "description": "تطبيق شخصي لتنظيم المهام، الأهداف، الحسابات، والخواطر",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#6366f1",
-  "orientation": "portrait-primary",
+  "background_color": "#5c3e33",
+  "theme_color": "#5c3e33",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+      "src": "./icon.png.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
