@@ -1,3 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مساحتي | نوت بوك شخصي</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#c99cb0" />
+  <link rel="apple-touch-icon" href="icon.png.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --stripe-1: #dce7ef;
+      --stripe-2: #edf3f7;
+      --bg: #eef3f7;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --surface-2: #f4f1f4;
+      --text: #222026;
+      --text-muted: #726c79;
+      --border: rgba(34, 32, 38, 0.09);
+      --accent: #c78fa8;
+      --accent-soft: rgba(199, 143, 168, 0.22);
+      --danger: #d95d72;
+      --success: #4ea885;
+      --warning: #d89b48;
+      --radius: 22px;
+      --shadow: 0 10px 30px rgba(38, 33, 48, 0.07);
+    }
+
+    body.dark {
+      --stripe-1: #1a1b24;
+      --stripe-2: #21222e;
+      --bg: #171821;
+      --surface: rgba(34, 35, 46, 0.92);
+      --surface-solid: #242633;
+      --surface-2: #2e3040;
+      --text: #f3eff5;
+      --text-muted: #a6a1b0;
+      --border: rgba(255, 255, 255, 0.1);
+      --accent: #d49cb6;
+      --accent-soft: rgba(212, 156, 182, 0.2);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image: repeating-linear-gradient(
+        90deg,
+        var(--stripe-1) 0px,
+        var(--stripe-1) 34px,
+        var(--stripe-2) 34px,
+        var(--stripe-2) 68px
+      );
+      background-attachment: fixed;
+      transition: color 0.25s, background-color 0.25s;
+    }
+
+    body.custom-bg {
+      background-size: cover;
+      background-position: center;
+      background-image: var(--custom-bg-url);
+    }
+
+    .shell { max-width: 1120px; margin: 0 auto; display: flex; min-height: 100vh; position: relative; }
+
+    .drawer {
+      width: 280px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      z-index: 120;
+      overflow-y: auto;
+      transition: transform 0.28s ease;
+    }
+
+    .drawer-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .greeting-title { font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .section-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; color: var(--text-muted); margin-top: 6px; }
+
+    .nav-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: right;
+      transition: background 0.2s;
+    }
+
+    .nav-btn:hover { background: var(--surface-2); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--text); }
+    .color-swatch { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
+    .drawer-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    .overlay { display: none; position: fixed; inset: 0; background: rgba(15, 14, 20, 0.35); backdrop-filter: blur(2px); z-index: 110; }
+    .overlay.open { display: block; }
+
+    .workspace { flex: 1; margin-right: 280px; padding: 20px 22px 96px; width: calc(100% - 280px); }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .page-heading { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .icon-actions { display: flex; align-items: center; gap: 8px; }
+
+    .circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .search-bar { display: none; margin-bottom: 14px; }
+    .search-bar.open { display: block; }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-switch button.active { background: var(--surface-solid); color: var(--text); box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+
+    .folders-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .folders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+
+    .folder-card {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.18s;
+      position: relative;
+    }
+    .folder-card:hover { transform: translateY(-3px); }
+
+    .folder-shape {
+      width: 100%;
+      max-width: 156px;
+      height: 102px;
+      border-radius: 16px;
+      position: relative;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.09);
+      border: 1px solid rgba(255,255,255,0.45);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .folder-tab { position: absolute; top: 0; right: 10px; width: 54px; height: 16px; border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; filter: brightness(0.92); }
+    .folder-paper { position: absolute; top: 12px; left: 10px; right: 10px; height: 14px; background: rgba(255,255,255,0.85); border-radius: 6px 6px 0 0; }
+
+    .pattern-none { background-color: var(--f-color); }
+    .pattern-stripes { background-color: var(--f-color); background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.28) 0 8px, transparent 8px 16px); }
+    .pattern-gingham { background-color: var(--f-color); background-image: linear-gradient(90deg, rgba(255,255,255,0.28) 50%, transparent 50%), linear-gradient(rgba(255,255,255,0.22) 50%, transparent 50%); background-size: 20px 20px; }
+    .pattern-pinstripe { background-color: var(--f-color); background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.32) 0 3px, transparent 3px 11px); }
+    .pattern-dots { background-color: var(--f-color); background-image: radial-gradient(rgba(255,255,255,0.45) 2px, transparent 2.5px); background-size: 14px 14px; }
+    .pattern-hearts { background-color: var(--f-color); background-image: radial-gradient(circle at 7px 6px, rgba(255,255,255,0.42) 3px, transparent 3.5px); background-size: 18px 18px; }
+
+    .folder-title { font-weight: 800; font-size: 0.92rem; }
+    .folder-count { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .filter-tab { border: none; background: transparent; color: var(--text-muted); font-weight: 800; font-size: 0.88rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+    .filter-tab.active { background: var(--surface-solid); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+    .panel { background: var(--surface); backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .note-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 4px; border-bottom: 1px solid var(--border); }
+    .note-row:last-child { border-bottom: none; }
+    .note-row.done { opacity: 0.65; }
+    .done-text { text-decoration: line-through; color: var(--text-muted) !important; }
+
+    .note-folder-dot { width: 44px; height: 32px; border-radius: 9px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.5); }
+    .note-thumb { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+    .heart-btn { border: none; background: transparent; font-size: 1.25rem; cursor: pointer; color: var(--text-muted); }
+    .heart-btn.active { color: var(--danger); }
+
+    .icon-action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--accent);
+      background: transparent;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .check-btn.done { background: var(--success); border-color: var(--success); }
+
+    .week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 14px 10px; text-align: center; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .day-circle { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border); margin: 6px auto 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+    .day-circle.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .reflect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    .reflect-card { border-radius: 24px; padding: 20px; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; border: 1px solid rgba(255,255,255,0.35); box-shadow: var(--shadow); }
+    .morning-card { background: linear-gradient(145deg, #f8dfe4, #ecd1d8); color: #36252c; }
+    .evening-card { background: linear-gradient(145deg, #5c3749, #311c27); color: #fff4f8; }
+    .prompt-card { background: linear-gradient(160deg, #f6dce2, #edd0d7); color: #2d1f26; border-radius: 26px; padding: 24px; box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.5); }
+
+    .btn { border: none; background: var(--accent); color: #fff; padding: 10px 16px; border-radius: 14px; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-ghost { background: var(--surface-solid); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 11px; }
+
+    input, select, textarea { width: 100%; padding: 10px 13px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); font-size: 0.92rem; outline: none; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .stat-box { background: var(--surface-solid); border: 1px solid var(--border); border-radius: 18px; padding: 14px; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+
+    .bottom-dock { display: none; position: fixed; bottom: 12px; left: 14px; right: 14px; background: var(--surface); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; justify-content: space-around; align-items: center; z-index: 100; box-shadow: var(--shadow); }
+    .bottom-dock button { border: none; background: transparent; color: var(--text-muted); font-size: 1.25rem; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; }
+    .bottom-dock button.active { background: var(--accent-soft); color: var(--text); }
+    .dock-plus { width: 52px !important; height: 52px !important; background: var(--surface-solid) !important; color: var(--text) !important; box-shadow: 0 4px 14px rgba(0,0,0,0.12); font-size: 1.5rem !important; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(18, 15, 24, 0.55); backdrop-filter: blur(4px); z-index: 200; align-items: flex-end; justify-content: center; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .modal-sheet { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: var(--surface-solid); border-radius: 26px; padding: 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow); }
+
+    .palette-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .swatch-btn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+    .swatch-btn.active { border-color: var(--text); transform: scale(1.1); }
+
+    @media (max-width: 860px) {
+      .drawer { transform: translateX(100%); }
+      .drawer.open { transform: translateX(0); }
+      .workspace { margin-right: 0; width: 100%; padding: 14px 14px 96px; }
+      .bottom-dock { display: flex; }
+      .reflect-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleDrawer(false)"></div>
+
+<div class="shell">
+  <aside class="drawer" id="drawer">
+    <div class="drawer-top">
+      <div>
+        <div class="greeting-title">مساء الخير، ندى ✨</div>
+        <div class="date-pill" id="drawerDate"></div>
+      </div>
+      <button class="circle-btn" style="width:34px;height:34px;font-size:0.95rem;" onclick="toggleDrawer(false)">✕</button>
+    </div>
+
+    <div class="section-label">تخطيط اليوم</div>
+    <button class="nav-btn active" id="nav-notes" onclick="goSection('notes')">🏠 الملاحظات والفولدرات</button>
+    <button class="nav-btn" id="nav-work" onclick="goSection('work')">💼 مهام الشغل اليومية</button>
+
+    <div class="section-label">مساحاتي</div>
+    <button class="nav-btn" id="nav-finance" onclick="goSection('finance')"><span class="color-swatch" style="background:#93b4d4"></span> الحسابات والميزانية</button>
+    <button class="nav-btn" id="nav-wishlist" onclick="goSection('wishlist')"><span class="color-swatch" style="background:#e5b9c9"></span> أهداف وأماكن وبودكاست</button>
+    <button class="nav-btn" id="nav-reflect" onclick="goSection('reflect')"><span class="color-swatch" style="background:#c49ab0"></span> الخواطر والتأمل</button>
+
+    <div class="section-label">المظهر والمزامنة</div>
+    <button class="nav-btn" onclick="toggleDark()">🌓 تبديل دارك / لايت</button>
+    <label class="nav-btn" style="cursor:pointer;">
+      🖼️ خلفية مخصصة من المعرض
+      <input type="file" accept="image/*" onchange="uploadBg(event)" style="display:none">
+    </label>
+    <button class="nav-btn" onclick="clearBg()">↺ إرجاع الخطوط الهادئة</button>
+    <button class="nav-btn" onclick="openQR()">📱 فتح على اللابتوب (QR)</button>
+
+    <div class="drawer-footer">
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-ghost btn-sm" style="flex:1" onclick="exportBackup()">⬇️ تصدير</button>
+        <label class="btn btn-ghost btn-sm" style="flex:1;cursor:pointer;">⬆️ استيراد<input type="file" accept=".json" onchange="importBackup(event)" style="display:none"></label>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="circle-btn" onclick="toggleDrawer(true)" title="القائمة">☰</button>
+        <h1 class="page-heading" id="pageTitle">الملاحظات</h1>
+      </div>
+      <div class="icon-actions">
+        <button class="circle-btn" onclick="toggleSearch()" title="بحث">🔍</button>
+        <button class="circle-btn" onclick="openNoteModal()" title="ملاحظة جديدة">+</button>
+      </div>
+    </div>
+
+    <div class="search-bar" id="searchBar">
+      <input type="text" id="searchInput" placeholder="ابحثي في ملاحظاتك أو فولدراتك..." oninput="renderMain()">
+    </div>
+
+    <div class="mode-switch">
+      <button id="modeNotesBtn" class="active" onclick="goSection('notes')">الملاحظات</button>
+      <button id="modeReflectBtn" onclick="goSection('reflect')">الخواطر والتأمل</button>
+    </div>
+
+    <div id="mainContent"></div>
+  </main>
+</div>
+
+<nav class="bottom-dock">
+  <button id="dock-notes" class="active" onclick="goSection('notes')">🏠</button>
+  <button id="dock-work" onclick="goSection('work')">💼</button>
+  <button class="dock-plus" onclick="openNoteModal()">+</button>
+  <button id="dock-reflect" onclick="goSection('reflect')">🤍</button>
+  <button id="dock-finance" onclick="goSection('finance')">💰</button>
+</nav>
+
+<div class="modal-bg" id="folderModal" onclick="if(event.target===this) closeModal('folderModal')">
+  <div class="modal-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('folderModal')">إلغاء</button>
+      <strong>فولدر جديد</strong>
+      <button class="btn btn-sm" onclick="saveFolder()">إنشاء</button>
+    </div>
+    <div style="display:flex;justify-content:center;padding:8px 0;">
+      <div class="folder-shape pattern-gingham" id="folderPreview" style="--f-color:#d8b0c2;max-width:170px;">
+        <div class="folder-tab" style="background:#d8b0c2;"></div>
+        <div class="folder-paper"></div>
+      </div>
+    </div>
+    <input type="text" id="folderName" placeholder="اسم الفولدر (مثلاً: أماكن للزيارة، بودكاست...)">
+    <button class="btn btn-ghost btn-sm" onclick="randomFolderStyle()">🎲 شكل ولون عشوائي</button>
+    <div class="section-label">النقشة (Pattern)</div>
+    <div class="palette-row" id="patternPicker">
+      <button class="btn btn-ghost btn-sm" data-p="none" onclick="pickPattern('none')">سادة</button>
+      <button class="btn btn-ghost btn-sm" data-p="stripes" onclick="pickPattern('stripes')">مائل</button>
+      <button class="btn btn-ghost btn-sm" data-p="gingham" onclick="pickPattern('gingham')">كاروهات</button>
+      <button class="btn btn-ghost btn-sm" data-p="pinstripe" onclick="pickPattern('pinstripe')">مخطط</button>
+      <button class="btn btn-ghost btn-sm" data-p="dots" onclick="pickPattern('dots')">منقط</button>
+      <button class="btn btn-ghost btn-sm" data-p="hearts" onclick="pickPattern('hearts')">قلوب</button>
+    </div>
+    <div class="section-label">اللون (Color)</div>
+    <div class="palette-row" id="colorPicker"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="noteModal" onclick="if(event.target===this) closeModal('noteModal')">
+  <div class="modal-sheet">
+    <h3 id="noteModalTitle">إضافة ملاحظة أو عنصر</h3>
+    <select id="noteFolderSelect"></select>
+    <input type="text" id="noteTitle" placeholder="العنوان (مثلاً: مهام أ.ماجد، كافيه...)">
+    <textarea id="noteBody" rows="4" placeholder="اكتبي التفاصيل أو ملاحظاتك..."></textarea>
+    <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+      📷 اختيار صورة من المعرض
+      <input type="file" id="noteImageInput" accept="image/*" style="display:none">
+    </label>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeModal('noteModal')">إلغاء</button>
+      <button class="btn" onclick="saveNote()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="reflectModal" onclick="if(event.target===this) closeModal('reflectModal')">
+  <div class="modal-sheet">
+    <h3 id="reflectModalTitle">تأمل اليوم</h3>
+    <textarea id="reflectText" rows="6" placeholder="اكتبي خواطرك هنا..."></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeModal('reflectModal')">إلغاء</button>
+      <button class="btn" onclick="saveReflect()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="qrModal" onclick="if(event.target===this) closeModal('qrModal')">
+  <div class="modal-sheet" style="text-align:center;">
+    <h3>📱 افتحي على اللابتوب</h3>
+    <div id="qrBox" style="background:#fff;padding:14px;border-radius:16px;margin:auto;"></div>
+    <p style="font-size:0.84rem;color:var(--text-muted);">لتحويل الصور والبيانات: استخدمي <b>تصدير</b> ثم <b>استيراد</b>.</p>
+    <button class="btn" onclick="closeModal('qrModal')">تم</button>
+  </div>
+</div>
+
 <script>
   const DB_NAME = 'MasahatiPastelDB';
   const LS_KEY = 'MasahatiPastelState_v1';
@@ -126,6 +606,7 @@
   }
 
   function applyAppearance() {
+    if (!document.body) return;
     document.body.classList.toggle('dark', !!state.dark);
     if (state.bgImage) {
       document.body.classList.add('custom-bg');
@@ -533,7 +1014,11 @@
     }
   }
 
-  applyAppearance();
-  renderMain();
-  initDB().then(renderMain);
+  window.addEventListener('DOMContentLoaded', () => {
+    applyAppearance();
+    renderMain();
+    initDB().then(renderMain);
+  });
 </script>
+</body>
+</html>
